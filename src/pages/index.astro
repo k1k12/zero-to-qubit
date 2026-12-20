@@ -25,7 +25,7 @@ const lecInfo = lectures.map((l) => ({ slug: l.id, n: l.data.number, title: l.da
         ))}
         <li class="muted"><span class="num">10.</span> Hardware (coming once the slides are out)</li>
       </ol>
-      <p class="small muted">You can rate each topic at the top of its lecture.</p>
+      <p class="small muted">The labels show how confident you felt when you last rated each lecture.</p>
     </section>
 
     <aside>
@@ -33,9 +33,9 @@ const lecInfo = lectures.map((l) => ({ slug: l.id, n: l.data.number, title: l.da
       <ol class="routine" id="session"></ol>
       <div class="card small" style="margin-top:1.2rem">
         <strong>Module info</strong><br />
-        Exam in January, closed book, worth 60%. The other 40% is the ten Canvas problem sets.
+        The January exam is closed book and counts for 60% of the module. The ten Canvas problem sets count for the remaining 40%.
       </div>
-      <h2>More ways to practise</h2>
+      <h2>Resources</h2>
       <ul class="also">
         <li><a href="/visuals">Visuals</a>: a 3D Bloch sphere, interference, entanglement, BB84</li>
         <li><a href="/mock-exam">Mock exam</a> (my draft, timed, with a mark scheme)</li>
@@ -76,22 +76,22 @@ const lecInfo = lectures.map((l) => ({ slug: l.id, n: l.data.number, title: l.da
   const next = (last && m[last] !== 'solid' ? lectures.find((l) => l.slug === last) : null) ?? lectures.find((l) => m[l.slug] !== 'solid') ?? lectures[lectures.length - 1];
   const cont = document.getElementById('continue') as HTMLAnchorElement;
   cont.href = `/lectures/${next.slug}`;
-  cont.textContent = last ? `Carry on: Lecture ${next.n}` : 'Start with Lecture 1';
+  cont.textContent = last ? `Continue with Lecture ${next.n}` : 'Start with Lecture 1';
   const { due, fresh } = dueIds(cardIds);
   const nCards = due.length + Math.min(fresh.length, 10);
   (document.getElementById('review-btn') as HTMLAnchorElement).textContent = due.length ? `Flashcards (${due.length} due)` : 'Flashcards';
   const steps = [
-    `<a href="/flashcards">Flashcards</a> first, about 5 minutes (${nCards} waiting). `,
-    `One section of <a href="/lectures/${next.slug}">Lecture ${next.n}: ${next.title}</a>. Try the "guess first" questions before reading the answer.`,
-    `A <a href="/quiz">mixed quiz</a>.`,
-    `<a href="#reflect">Explain it back</a> in a few sentences, then check against the one-page summary.`,
+    `<a href="/flashcards">Review flashcards</a> (${nCards} available).`,
+    `Read a section of <a href="/lectures/${next.slug}">Lecture ${next.n}: ${next.title}</a>.`,
+    `Take a <a href="/quiz">quiz across all lectures</a>.`,
+    `<a href="#reflect">Write down what you remember</a>, then compare it with the lecture summary.`,
   ];
   document.getElementById('session')!.innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
   document.querySelector('a[href="#reflect"]')!.addEventListener('click', (e) => {
     e.preventDefault();
     const box = document.getElementById('reflect-box');
     if (box) { box.remove(); return; }
-    document.getElementById('session')!.insertAdjacentHTML('afterend', `<div class="card" id="reflect-box" style="margin-top:1rem"><label><strong>Explain Lecture ${next.n} to a friend who missed it, in 3 to 5 sentences.</strong><textarea id="reflect-text" placeholder="The main idea is..."></textarea></label><p class="small muted">Then open the one-page summary and see what you left out. This is saved in your browser.</p><a class="btn small secondary" href="/summaries/${next.slug}">Compare with the summary</a></div>`);
+    document.getElementById('session')!.insertAdjacentHTML('afterend', `<div class="card" id="reflect-box" style="margin-top:1rem"><label><strong>What would you tell a friend who missed Lecture ${next.n}?</strong><textarea id="reflect-text" placeholder="The main idea is..."></textarea></label><p class="small muted">Your answer is saved in this browser.</p><a class="btn small secondary" href="/summaries/${next.slug}">Compare with the summary</a></div>`);
     const ta = document.getElementById('reflect-text') as HTMLTextAreaElement;
     ta.value = load(`reflect:${next.slug}`, '');
     ta.addEventListener('input', () => save(`reflect:${next.slug}`, ta.value));

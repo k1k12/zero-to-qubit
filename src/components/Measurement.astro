@@ -10,15 +10,15 @@ const parallels = Array.from({length: 13}, (_, i) => (i - 6) * Math.PI / 14);
         <div>
           <strong>CSC3132 · Newcastle</strong>
           <h1>Zero to Qubit</h1>
-          <p>I missed a couple of lectures and got properly lost around Bell’s theorem. These are the notes I made when I went back to work out what I’d missed.</p>
+          <p>These are my revision notes for Introduction to Quantum Computing at Newcastle. I got stuck on Bell’s theorem, so I went back through the lectures from the start. Alongside the worked exercises, you’ll find interactive diagrams like this one.</p>
           <a class="btn" href={href}>Try measuring a qubit →</a>
         </div>
       ) : (
         <div>
           <strong>Lecture 03 &nbsp; / &nbsp; Qubits and measurement</strong>
-          <h2 class="title">What will we get if we measure?</h2>
-          <p>The arrow can point anywhere on the sphere. A measurement in the Z basis can only give us <b>0</b> or <b class="one">1</b>.</p>
-          <p>Drag the arrow towards <b>|0⟩</b>. Watch what happens to the chance of getting a zero.</p>
+          <h2 class="title">Can we predict the result?</h2>
+          <p>The arrow shows the state of the qubit. Measure it in the Z basis and you’ll get either <b>0</b> or <b class="one">1</b>.</p>
+          <p>Where would you put the arrow to give <b>0</b> and <b class="one">1</b> an equal chance? Drag the orange dot to find out.</p>
           <a href="#notes">Skip to the lecture notes ↓</a>
         </div>
       )}
@@ -67,8 +67,8 @@ const parallels = Array.from({length: 13}, (_, i) => (i - 6) * Math.PI / 14);
   {!home && <div id="trials">
     <div class="split">
       <div>
-        <h2>Try it 100 times</h2>
-        <p>We’d expect about <b id="expected">75</b> zeros on average. Prepare a fresh qubit at the same angle for each measurement and see how close you get.</p>
+        <h2>How many zeros in 100 tries?</h2>
+        <p>At this angle, we’d expect <b id="expected">75</b> zeros per 100 measurements on average. Each trial starts with a fresh qubit in the same state. Run two batches and compare the counts.</p>
         <div class="btn-row">
           <button class="btn" id="hundred">Run 100 trials</button>
           <button class="btn secondary" id="once">Measure once</button>
@@ -84,7 +84,7 @@ const parallels = Array.from({length: 13}, (_, i) => (i - 6) * Math.PI / 14);
     </div>
     <div class="reading">
       <h2>Why does the angle matter?</h2>
-      <p>At the equator, both outcomes are equally likely. But at 60°, the chance of a zero is already 75%. The probability follows a curve.</p>
+      <p>At 90° the arrow sits on the equator. That gives us a 50% chance of a zero. What if we halve the angle? At 45°, the chance goes up to about 85%.</p>
       <details>
         <summary>Show the maths for this angle</summary>
         <p>On this arc, the amplitude of |0⟩ is the cosine of half the angle. Square it to get the probability.</p>
@@ -94,7 +94,7 @@ const parallels = Array.from({length: 13}, (_, i) => (i - 6) * Math.PI / 14);
     <div class="reading">
       <strong>Quick check</strong>
       <h2>What if we keep the same qubit?</h2>
-      <p>You measure a qubit and get 1. You immediately measure it again in the same basis, without doing anything to it. What’s the chance of another 1 in an ideal experiment?</p>
+      <p>You get 1 on the first measurement. This time, you measure the same qubit again straight away, in the same basis. Assuming an ideal measurement, how likely are you to get 1 again?</p>
       <div class="btn-row" id="repeat-quiz">
         {['0%', '50%', '100%'].map(label => <button class="btn secondary" aria-pressed="false">{label}</button>)}
       </div>
@@ -187,7 +187,7 @@ const parallels = Array.from({length: 13}, (_, i) => (i - 6) * Math.PI / 14);
       const feedback = [
         'Measurement doesn’t flip the qubit. After the first 1, its state is |1⟩. Try again.',
         'That would fit a fresh qubit on the equator. The first measurement has already left this one in |1⟩.',
-        'Exactly. The first result leaves the qubit in |1⟩, so the next measurement gives 1 with certainty.'
+        'The first measurement leaves the qubit in |1⟩, so the next measurement gives 1 with certainty.'
       ];
       const answers = root.querySelectorAll<HTMLButtonElement>('#repeat-quiz button');
       answers.forEach((button, index) => {
