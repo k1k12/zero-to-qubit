@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import Measurement from '../../components/Measurement.astro';
 import Base from '../../layouts/Base.astro';
 import { tex } from '../../lib/tex';
 
@@ -13,7 +14,8 @@ const d = entry.data;
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 <Base title={`Lecture ${d.number}: ${d.title}`} description={d.blurb}>
-  <div class="lesson">
+  {d.number === 3 && <Measurement />}
+  <div class="lesson" id="notes">
     <nav class="toc no-print" aria-label="On this page">
       <div class="eyebrow" style="margin-bottom:.4rem">Lecture {d.number}</div>
       <ol>

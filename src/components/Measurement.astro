@@ -1,0 +1,235 @@
+---
+interface Props { home?: boolean; href?: string }
+const { home = false, href } = Astro.props;
+const parallels = Array.from({length: 13}, (_, i) => (i - 6) * Math.PI / 14);
+---
+<section id="measurement" class="no-print" aria-label="Qubit measurement">
+  <div class="split">
+    <div>
+      {home ? (
+        <div>
+          <strong>CSC3132 · Newcastle</strong>
+          <h1>Zero to Qubit</h1>
+          <p>I missed a couple of lectures and got properly lost around Bell’s theorem. These are the notes I made when I went back to work out what I’d missed.</p>
+          <a class="btn" href={href}>Try measuring a qubit →</a>
+        </div>
+      ) : (
+        <div>
+          <strong>Lecture 03 &nbsp; / &nbsp; Qubits and measurement</strong>
+          <h2 class="title">What will we get if we measure?</h2>
+          <p>The arrow can point anywhere on the sphere. A measurement in the Z basis can only give us <b>0</b> or <b class="one">1</b>.</p>
+          <p>Drag the arrow towards <b>|0⟩</b>. Watch what happens to the chance of getting a zero.</p>
+          <a href="#notes">Skip to the lecture notes ↓</a>
+        </div>
+      )}
+      <div class:list={['controls', { 'sr-only': home }]}>
+        <div class="row"><label for="polar-angle">Angle from the top</label><output for="polar-angle" id="degrees">60°</output></div>
+        <input id="polar-angle" type="range" min="0" max="180" value="60" />
+        <div class="row"><b>0 · <span id="chance-zero">75%</span></b><b class="one"><span id="chance-one">25%</span> · 1</b></div>
+        <div class="bar"><div id="portion"></div></div>
+        <small>Predicted probabilities in the Z basis</small>
+      </div>
+    </div>
+    <figure>
+      <svg id="state-sphere" viewBox="0 0 460 398" role="img" aria-label="Bloch sphere. Adjust the angle slider to move along the right meridian.">
+        <defs>
+          <radialGradient id="tint" cx=".32" cy=".25" r=".8">
+            <stop stop-color="var(--bg-3)" />
+            <stop offset="1" stop-color="var(--accent)" stop-opacity=".14" />
+          </radialGradient>
+        </defs>
+        <g transform="translate(230 199)">
+          <circle r="151" fill="url(#tint)" stroke="var(--accent)" stroke-opacity=".55" />
+          <g fill="none" stroke="var(--accent)" stroke-width=".85">
+            {parallels.map(t => <ellipse cy={-143*Math.sin(t)} rx={151*Math.cos(t)} ry={48*Math.cos(t)} opacity={t === 0 ? .8 : .27} />)}
+            {parallels.map(t => <circle r="151" transform={`matrix(${Math.sin(t)} ${.32*Math.cos(t)} 0 .947 0 0)`} opacity=".23" />)}
+          </g>
+          <path d="M0 -169V168M-173 0H173" stroke="var(--muted)" stroke-dasharray="4 4" />
+          <g font-family="Georgia, serif" font-size="21" text-anchor="middle">
+            <text y="-176" fill="var(--accent)">|0⟩</text>
+            <text y="188" fill="var(--orange)">|1⟩</text>
+            <text x="184" y="6" fill="var(--text)" font-style="italic">x</text>
+          </g>
+          <path id="projection" stroke="var(--orange)" stroke-dasharray="4 4" />
+          <path id="angle-arc" fill="var(--orange)" fill-opacity=".12" stroke="var(--orange)" />
+          <g id="direction" transform="rotate(60)">
+            <path d="M0 0V-151" stroke="var(--text)" stroke-width="3.5" />
+            <path d="M-8 -128L0 -149L8 -128Z" fill="var(--text)" />
+            <circle cy="-151" r="17" fill="var(--orange)" opacity=".16" />
+            <circle cy="-151" r="8" fill="var(--orange)" stroke="var(--bg)" stroke-width="2" />
+          </g>
+          <circle r="4" fill="var(--text)" />
+        </g>
+      </svg>
+      <figcaption>Drag the orange dot · <span id="prediction">75% chance of 0</span></figcaption>
+    </figure>
+  </div>
+  {!home && <div id="trials">
+    <div class="split">
+      <div>
+        <h2>Try it 100 times</h2>
+        <p>We’d expect about <b id="expected">75</b> zeros on average. Prepare a fresh qubit at the same angle for each measurement and see how close you get.</p>
+        <div class="btn-row">
+          <button class="btn" id="hundred">Run 100 trials</button>
+          <button class="btn secondary" id="once">Measure once</button>
+          <button class="btn secondary" id="reset-run">Reset</button>
+        </div>
+        <small>Changing the angle or running a batch clears the previous results.</small>
+      </div>
+      <div>
+        <div class="row"><strong>Observed results</strong><small id="count">0 / 100</small></div>
+        <div class="dots" aria-hidden="true">{Array.from({ length: 100 }, () => <i />)}</div>
+        <div class="row" aria-live="polite"><b id="zeros"></b><b class="one" id="ones"></b></div>
+      </div>
+    </div>
+    <div class="reading">
+      <h2>Why does the angle matter?</h2>
+      <p>At the equator, both outcomes are equally likely. But at 60°, the chance of a zero is already 75%. The probability follows a curve.</p>
+      <details>
+        <summary>Show the maths for this angle</summary>
+        <p>On this arc, the amplitude of |0⟩ is the cosine of half the angle. Square it to get the probability.</p>
+        <p id="equation"></p>
+      </details>
+    </div>
+    <div class="reading">
+      <strong>Quick check</strong>
+      <h2>What if we keep the same qubit?</h2>
+      <p>You measure a qubit and get 1. You immediately measure it again in the same basis, without doing anything to it. What’s the chance of another 1 in an ideal experiment?</p>
+      <div class="btn-row" id="repeat-quiz">
+        {['0%', '50%', '100%'].map(label => <button class="btn secondary" aria-pressed="false">{label}</button>)}
+      </div>
+      <div role="status" id="explanation"></div>
+    </div>
+  </div>}
+</section>
+<script>
+  const root = document.getElementById('measurement');
+  if (root) {
+    const el = (id: string) => root.querySelector<HTMLElement>('#' + id)!;
+    const slider = el('polar-angle') as HTMLInputElement;
+    const plot = root.querySelector('svg')!;
+    const dots = root.querySelectorAll<HTMLElement>('.dots i');
+    let probability = 0;
+    let total = 0;
+    let zeros = 0;
+
+    function tally() {
+      el('zeros').textContent = '0 · ' + zeros + ' times';
+      el('ones').textContent = '1 · ' + (total - zeros) + ' times';
+      el('count').textContent = total + ' / 100';
+      el('once').textContent = total === 100 ? 'Start new run' : 'Measure once';
+    }
+
+    function clearRun() {
+      total = zeros = 0;
+      dots.forEach(dot => {
+        dot.getAnimations().forEach(animation => animation.cancel());
+        dot.style.background = '';
+      });
+      tally();
+    }
+
+    function run(n: number) {
+      if (n === 100 || total === 100) clearRun();
+      const animate = document.documentElement.dataset.reduceMotion !== 'true'
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      for (let i = 0; i < n; i++) {
+        const zero = Math.random() < probability;
+        if (zero) zeros++;
+        const dot = dots[total++];
+        dot.style.background = zero ? 'var(--accent)' : 'var(--orange)';
+        if (animate) dot.animate([{opacity: 0, transform: 'scale(.3)'}, {opacity: 1, transform: 'none'}],
+          {duration: 130, delay: i * 4, fill: 'backwards'});
+      }
+      tally();
+    }
+
+    function update() {
+      const angle = slider.valueAsNumber;
+      const radians = angle * Math.PI / 180;
+      const x = Math.sin(radians), y = -Math.cos(radians);
+      probability = (1 - y) / 2;
+      const percent = +(100 * probability).toFixed(2);
+      slider.setAttribute('aria-valuetext', angle + ' degrees, ' + percent + '% chance of zero');
+      el('degrees').textContent = angle + '°';
+      el('chance-zero').textContent = percent + '%';
+      el('chance-one').textContent = +(100 - percent).toFixed(2) + '%';
+      el('portion').style.width = percent + '%';
+      el('prediction').textContent = percent + '% chance of 0';
+      el('direction').setAttribute('transform', `rotate(${angle})`);
+      el('angle-arc').setAttribute('d', `M0 0V-39 A39 39 0 0 1 ${x*39} ${y*39}Z`);
+      el('projection').setAttribute('d', `M0 ${y*151}h${x*151}`);
+      if (dots.length) {
+        el('expected').textContent = String(percent);
+        el('equation').textContent = `P(0) = cos²(${angle / 2}°) ≈ ${percent}%`;
+        clearRun();
+      }
+    }
+
+    function drag(e: PointerEvent) {
+      const matrix = plot.getScreenCTM();
+      if (!matrix) return;
+      const pos = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+      const angle = Math.atan2(Math.max(0, pos.x - 230), 199 - pos.y);
+      slider.value = String(Math.round(angle * 180 / Math.PI));
+      update();
+    }
+
+    plot.onpointerdown = e => { plot.setPointerCapture(e.pointerId); drag(e); };
+    plot.onpointermove = e => { if (plot.hasPointerCapture(e.pointerId)) drag(e); };
+    slider.oninput = update;
+    update();
+
+    if (dots.length) {
+      el('hundred').onclick = () => run(100);
+      el('once').onclick = () => run(1);
+      el('reset-run').onclick = clearRun;
+      const feedback = [
+        'Measurement doesn’t flip the qubit. After the first 1, its state is |1⟩. Try again.',
+        'That would fit a fresh qubit on the equator. The first measurement has already left this one in |1⟩.',
+        'Exactly. The first result leaves the qubit in |1⟩, so the next measurement gives 1 with certainty.'
+      ];
+      const answers = root.querySelectorAll<HTMLButtonElement>('#repeat-quiz button');
+      answers.forEach((button, index) => {
+        button.onclick = () => {
+          answers.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+          el('explanation').textContent = feedback[index];
+        };
+      });
+    }
+  }
+</script>
+<style>
+  .split { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 5%; padding-bottom: 2rem; }
+  .split > div { min-width: 0; }
+  h1, .title { font: 400 clamp(2.5rem,4.7vw,4rem)/1.04 var(--serif); letter-spacing: -.048em; margin: 1rem 0 1.4rem; }
+  h2 { margin: 0; border: none; padding: 0; }
+  p { font: 1.16rem/1.56 var(--serif); margin: 1rem 0; }
+  strong, b, summary { color: var(--accent); }
+  strong, small, figcaption { font-size: .86rem; }
+  small, figcaption { color: var(--muted); }
+  .one { color: var(--orange); }
+  figure { margin: 0; text-align: center; }
+  svg { width: 100%; max-width: 460px; display: block; margin: auto; touch-action: none; cursor: grab; user-select: none; }
+  svg:active { cursor: grabbing; }
+  .controls { max-width: 400px; margin-top: 1.5rem; }
+  .controls.sr-only:focus-within { position: static; width: auto; height: auto; clip: auto; overflow: visible; white-space: normal; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: .6rem; font-size: .93rem; font-variant-numeric: tabular-nums; }
+  input[type=range] { display: block; width: 100%; accent-color: var(--accent); margin: .65rem 0; cursor: pointer; padding: 0; }
+  .bar { height: 9px; background: var(--orange); border-radius: 2px; overflow: hidden; margin: .5rem 0; }
+  #portion { width: 75%; background: var(--accent); height: 100%; }
+  .dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: clamp(4px,.65vw,10px); margin: 1rem 0; }
+  .dots i { aspect-ratio: 1; border-radius: 50%; background: var(--line); }
+  #trials > div { border-top: 1px solid var(--line); padding-block: 2.4rem; }
+  #trials { border-bottom: 1px solid var(--line); margin-bottom: 3rem; }
+  .reading { max-width: 750px; margin: auto; }
+  summary { cursor: pointer; }
+  #measurement .btn:not(.secondary), #measurement [aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  #measurement .btn:hover { border-color: var(--accent); }
+  @media (max-width: 780px) {
+    .split { grid-template-columns: 100%; gap: 1rem; }
+    svg { max-width: 370px; }
+    p { font-size: 1.06rem; }
+    .controls { max-width: none; }
+  }
+</style>
