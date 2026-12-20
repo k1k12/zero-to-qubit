@@ -1,4 +1,5 @@
 ---
+import Measurement from '../components/Measurement.astro';
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { CARDS } from '../data/cards';
@@ -6,15 +7,11 @@ const lectures = (await getCollection('lectures')).sort((a, b) => a.data.number 
 const lecInfo = lectures.map((l) => ({ slug: l.id, n: l.data.number, title: l.data.title }));
 ---
 <Base title="Home">
-  <section class="intro prose">
-    <h1>Zero to Qubit</h1>
-    <p>These are my notes for <strong>CSC3132 Introduction to Quantum Computing</strong> at Newcastle. I missed a couple of lectures and got properly lost around Bell's theorem, so I went back and wrote every lecture up from the start, assuming nothing, with diagrams I could actually play with.</p>
-    <p>Every exercise from the slides is worked through, there are flashcards and practice questions, and each lecture has an "Extra" bit at the end for when you want to go past the syllabus. If you're doing the module too, I hope it helps.</p>
-    <p class="btn-row" style="margin-top:1.2rem">
-      <a class="btn" id="continue" href="/lectures/01-overview">Start with Lecture 1</a>
-      <a class="btn secondary" href="/flashcards" id="review-btn">Flashcards</a>
-    </p>
-  </section>
+  <Measurement home href={`/lectures/${lectures.find(l => l.data.number === 3)!.id}#measurement`} />
+  <div class="btn-row resume">
+    <a id="continue" href="/lectures/01-overview">Start with Lecture 1</a>
+    <a href="/flashcards" id="review-btn">Flashcards</a>
+  </div>
 
   <div class="home-cols">
     <section>
@@ -28,17 +25,17 @@ const lecInfo = lectures.map((l) => ({ slug: l.id, n: l.data.number, title: l.da
         ))}
         <li class="muted"><span class="num">10.</span> Hardware (coming once the slides are out)</li>
       </ol>
-      <p class="small muted">The labels are how well you've marked each one. Change them at the top of a lecture.</p>
+      <p class="small muted">You can rate each topic at the top of its lecture.</p>
     </section>
 
     <aside>
-      <h2>How I revise with it</h2>
+      <h2>Revision</h2>
       <ol class="routine" id="session"></ol>
       <div class="card small" style="margin-top:1.2rem">
         <strong>Module info</strong><br />
         Exam in January, closed book, worth 60%. The other 40% is the ten Canvas problem sets.
       </div>
-      <h2>Also on here</h2>
+      <h2>More ways to practise</h2>
       <ul class="also">
         <li><a href="/visuals">Visuals</a>: a 3D Bloch sphere, interference, entanglement, BB84</li>
         <li><a href="/mock-exam">Mock exam</a> (my draft, timed, with a mark scheme)</li>
@@ -50,8 +47,8 @@ const lecInfo = lectures.map((l) => ({ slug: l.id, n: l.data.number, title: l.da
   <script type="application/json" id="home-data" set:html={JSON.stringify({ lectures: lecInfo, cardIds: CARDS.map((c) => c.id) })} />
 </Base>
 <style is:global>
-  .intro { padding: .4rem 0 .6rem; }
-  .intro p { font-size: 1.08rem; }
+  .resume { gap: 1.4rem; border-block: 1px solid var(--line); padding: 1rem 0; }
+  .home-cols h2 { margin-top: 1rem; }
   .home-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3rem; }
   @media (max-width: 860px) { .home-cols { grid-template-columns: 1fr; gap: 0; } }
   .lec-list { list-style: none; padding: 0; margin: 1rem 0; }
@@ -84,9 +81,9 @@ const lecInfo = lectures.map((l) => ({ slug: l.id, n: l.data.number, title: l.da
   const nCards = due.length + Math.min(fresh.length, 10);
   (document.getElementById('review-btn') as HTMLAnchorElement).textContent = due.length ? `Flashcards (${due.length} due)` : 'Flashcards';
   const steps = [
-    `<a href="/flashcards">Flashcards</a> first, about 5 minutes (${nCards} waiting). Remembering old stuff before new stuff really helps.`,
+    `<a href="/flashcards">Flashcards</a> first, about 5 minutes (${nCards} waiting). `,
     `One section of <a href="/lectures/${next.slug}">Lecture ${next.n}: ${next.title}</a>. Try the "guess first" questions before reading the answer.`,
-    `A <a href="/quiz">mixed quiz</a>. Mixing lectures is harder, but it's what the exam does.`,
+    `A <a href="/quiz">mixed quiz</a>.`,
     `<a href="#reflect">Explain it back</a> in a few sentences, then check against the one-page summary.`,
   ];
   document.getElementById('session')!.innerHTML = steps.map((s) => `<li>${s}</li>`).join('');

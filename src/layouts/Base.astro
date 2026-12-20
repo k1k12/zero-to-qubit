@@ -3,14 +3,13 @@ import 'katex/dist/katex.min.css';
 import '@fontsource/source-serif-4/400.css';
 import '@fontsource/source-serif-4/600.css';
 import '@fontsource/source-serif-4/700.css';
-import '@fontsource/caveat/700.css';
 import '../styles/global.css';
 
 interface Props { title: string; description?: string; wide?: boolean }
 const { title, description = 'My notes for CSC3132 Introduction to Quantum Computing at Newcastle: every lecture, worked exercises, visuals and practice questions.', wide = true } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const nav: [string, string, string[]][] = [
-  ['/lectures', 'Learn', ['/lectures', '/summaries']],
+  ['/lectures', 'Lectures', ['/lectures', '/summaries']],
   ['/visuals', 'Visuals', ['/visuals']],
   ['/practice', 'Practice', ['/practice', '/flashcards', '/quiz', '/mock-exam']],
   ['/code-lab', 'Code lab', ['/code-lab']],
@@ -50,7 +49,7 @@ const nav: [string, string, string[]][] = [
   <header class="site-header">
     <div class="wrap">
       <a class="logo" href="/" aria-label="Zero to Qubit, home">
-        <img src="/favicon.svg" width="26" height="26" alt="" />
+        <svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="var(--accent)" stroke-width="2.2"><ellipse cx="20" cy="20" rx="8" ry="19" transform="rotate(42 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="19" transform="rotate(-42 20 20)"/><circle cx="20" cy="20" r="3" fill="var(--orange)" stroke="none"/></svg>
         <span>Zero to Qubit</span>
       </a>
       <nav class="nav" aria-label="Main">
@@ -59,7 +58,8 @@ const nav: [string, string, string[]][] = [
         ))}
       </nav>
       <div class="tools">
-        <a class="icon-btn" href="/notation#search" title="Search notation (/)" aria-label="Search notation">⌕</a>
+        <button id="theme-switch" type="button" aria-label="Dark mode"><svg aria-hidden="true" id="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg><svg aria-hidden="true" id="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></svg></button>
+        <a class="icon-btn" href="/notation#search" title="Search notation (/)" aria-label="Search notation"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M13 13l5 5"/></svg></a>
         <button class="icon-btn" id="settings-btn" aria-expanded="false" aria-controls="settings-panel" aria-label="Display settings" title="Display settings">Aa</button>
       </div>
     </div>
@@ -105,7 +105,14 @@ const nav: [string, string, string[]][] = [
     light.checked = d.dataset.theme === 'dark';
     large.checked = d.dataset.largeText === 'true';
     motion.checked = d.dataset.reduceMotion === 'true';
-    light.addEventListener('change', () => { d.dataset.theme = light.checked ? 'dark' : 'light'; save('theme', d.dataset.theme); });
+    const toggle = document.getElementById('theme-switch')!;
+    toggle.setAttribute('aria-pressed', String(light.checked));
+    toggle.addEventListener('click', () => light.click());
+    light.addEventListener('change', () => {
+      d.dataset.theme = light.checked ? 'dark' : 'light';
+      toggle.setAttribute('aria-pressed', String(light.checked));
+      save('theme', d.dataset.theme);
+    });
     large.addEventListener('change', () => { d.dataset.largeText = String(large.checked); save('largeText', large.checked); });
     motion.addEventListener('change', () => { d.dataset.reduceMotion = String(motion.checked); save('reduceMotion', motion.checked); });
     void load;
